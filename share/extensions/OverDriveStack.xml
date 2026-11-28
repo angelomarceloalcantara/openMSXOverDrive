@@ -2,7 +2,7 @@
 <!DOCTYPE msxconfig SYSTEM 'msxconfig2.dtd'>
 <msxconfig>
   <info>
-    <n>OverDriveStack</n>
+    <name>OverDriveStack</name>
     <manufacturer>OverDrive</manufacturer>
     <code/>
     <release_year/>
