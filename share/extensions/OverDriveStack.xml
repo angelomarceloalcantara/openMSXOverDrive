@@ -1,0 +1,17 @@
+<?xml version="1.0" ?>
+<!DOCTYPE msxconfig SYSTEM 'msxconfig2.dtd'>
+<msxconfig>
+  <info>
+    <n>OverDriveStack</n>
+    <manufacturer>OverDrive</manufacturer>
+    <code/>
+    <release_year/>
+    <description>OverDriveStack: stack memory mapped in I/O. 16 banks x 64 KB. base+0: select bank (write) / status (read); base+1: push (write) / pop (read). Status: xx o u bbbb (o = overflow, u = underflow, b = bank).</description>
+    <type>pluggable</type>
+  </info>
+  <devices>
+    <OverDriveStack id="OverDriveStack">
+      <io base="0x64" num="2"/>
+    </OverDriveStack>
+  </devices>
+</msxconfig>
