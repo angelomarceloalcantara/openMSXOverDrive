@@ -233,13 +233,14 @@ bool OverDriveDevice::ensureConnected()
 	return true;
 }
 
-bool OverDriveDevice::sendFrame(uint8_t port, char command, uint8_t value)
+bool OverDriveDevice::sendFrame(uint8_t port, uint8_t op, uint8_t value)
 {
-	const std::array<char, 3> frame{static_cast<char>(port), command,
-	                                static_cast<char>(value)};
+	// All three fields are plain bytes: [port][op][value]
+	const std::array<uint8_t, 3> frame{port, op, value};
 	size_t sent = 0;
 	while (sent < frame.size()) {
-		auto n = rawSend(sock, frame.data() + sent, frame.size() - sent);
+		auto n = rawSend(sock, reinterpret_cast<const char*>(frame.data()) + sent,
+		                 frame.size() - sent);
 		if (n <= 0) return false;
 		sent += static_cast<size_t>(n);
 	}
@@ -270,7 +271,7 @@ byte OverDriveDevice::readIO(uint16_t port, EmuTime /*time*/)
 	if (connected.protocol == Protocol::UDP) drainDatagrams();
 
 	byte result = 0xFF;
-	if (!sendFrame(static_cast<uint8_t>(port & 0xFF), 'R', 0x00) ||
+	if (!sendFrame(static_cast<uint8_t>(port & 0xFF), OP_READ, 0x00) ||
 	    !recvByte(result)) {
 		fail("no answer from server");
 		return 0xFF;
@@ -286,7 +287,7 @@ byte OverDriveDevice::peekIO(uint16_t /*port*/, EmuTime /*time*/) const
 void OverDriveDevice::writeIO(uint16_t port, byte value, EmuTime /*time*/)
 {
 	if (!ensureConnected()) return;
-	if (!sendFrame(static_cast<uint8_t>(port & 0xFF), 'W', value)) {
+	if (!sendFrame(static_cast<uint8_t>(port & 0xFF), OP_WRITE, value)) {
 		fail("cannot send to server");
 	}
 }
