@@ -22,14 +22,22 @@ namespace openmsx {
   *   base+2  data
   *   base+3  command
   *
-  * Wire format, always 3 bytes:  [I/O port][ 'R' | 'W' ][ value ]
-  *   OUT: port, 'W', byte written   -> no reply
-  *   IN : port, 'R', 0x00           -> the server replies with 1 byte
+  * Wire format, always 3 bytes, every field is an unsigned byte (uint8):
+  *   [0] I/O port
+  *   [1] operation: OP_READ (0x52) or OP_WRITE (0x57)
+  *   [2] value
+  *   OUT: port, OP_WRITE, byte written  -> no reply
+  *   IN : port, OP_READ,  0x00          -> the server replies with 1 byte
+  * Python side: data[1] is an int, compare with 0x52 / 0x57 (or ord('R') / ord('W')).
   */
 class OverDriveDevice final : public MSXDevice
 {
 public:
 	enum class Protocol : uint8_t { TCP, UDP };
+
+	// Operation codes of the wire format (second byte of a frame).
+	static constexpr uint8_t OP_READ  = 0x52; // 'R'
+	static constexpr uint8_t OP_WRITE = 0x57; // 'W'
 
 	explicit OverDriveDevice(const DeviceConfig& config);
 	~OverDriveDevice() override;
@@ -52,7 +60,7 @@ private:
 	[[nodiscard]] bool ensureConnected();
 	void disconnect();
 	void fail(const char* reason);
-	[[nodiscard]] bool sendFrame(uint8_t port, char command, uint8_t value);
+	[[nodiscard]] bool sendFrame(uint8_t port, uint8_t op, uint8_t value);
 	[[nodiscard]] bool recvByte(byte& result);
 	void drainDatagrams();
 
