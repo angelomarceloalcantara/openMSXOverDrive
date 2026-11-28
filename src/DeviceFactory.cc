@@ -87,6 +87,7 @@
 #include "V9990.hh"
 #include "MSXPiDevice.hh"
 #include "OverDriveDevice.hh"
+#include "OverDriveStackDevice.hh"
 #include "VDP.hh"
 #include "VDPIODelay.hh"
 #include "VictorFDC.hh"
@@ -324,6 +325,8 @@ std::unique_ptr<MSXDevice> DeviceFactory::create(DeviceConfig& conf)
 		result = std::make_unique<MSXPiDevice>(conf);
 	} else if (type == "OverDrive") {
 		result = std::make_unique<OverDriveDevice>(conf);
+	} else if (type == "OverDriveStack") {
+		result = std::make_unique<OverDriveStackDevice>(conf);
 	} else {
 		throw MSXException("Unknown device \"", type,
 		                   "\" specified in configuration");
