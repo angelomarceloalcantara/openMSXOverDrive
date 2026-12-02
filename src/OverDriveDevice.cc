@@ -287,8 +287,15 @@ byte OverDriveDevice::peekIO(uint16_t /*port*/, EmuTime /*time*/) const
 void OverDriveDevice::writeIO(uint16_t port, byte value, EmuTime /*time*/)
 {
 	if (!ensureConnected()) return;
+	if (connected.protocol == Protocol::UDP) drainDatagrams();
+
+	// Handshake: the next I/O only goes out after the server confirmed that
+	// it finished processing this write (one REPLY_ACK byte).
+	byte reply = 0;
 	if (!sendFrame(static_cast<uint8_t>(port & 0xFF), OP_WRITE, value)) {
 		fail("cannot send to server");
+	} else if (!recvByte(reply) || reply != REPLY_ACK) {
+		fail("no acknowledge from server");
 	}
 }
 

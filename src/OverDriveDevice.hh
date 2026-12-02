@@ -26,8 +26,12 @@ namespace openmsx {
   *   [0] I/O port
   *   [1] operation: OP_READ (0x52) or OP_WRITE (0x57)
   *   [2] value
-  *   OUT: port, OP_WRITE, byte written  -> no reply
-  *   IN : port, OP_READ,  0x00          -> the server replies with 1 byte
+  *   OUT: port, OP_WRITE, byte written  -> the server replies with 1 byte: REPLY_ACK
+  *   IN : port, OP_READ,  0x00          -> the server replies with 1 byte: the data
+  *
+  * Handshake (stop-and-wait): EVERY frame gets exactly one reply byte, and the
+  * next frame is only sent after that reply arrived. So the server decides the
+  * pace: it answers only when it has finished processing the frame.
   * Python side: data[1] is an int, compare with 0x52 / 0x57 (or ord('R') / ord('W')).
   */
 class OverDriveDevice final : public MSXDevice
@@ -38,6 +42,9 @@ public:
 	// Operation codes of the wire format (second byte of a frame).
 	static constexpr uint8_t OP_READ  = 0x52; // 'R'
 	static constexpr uint8_t OP_WRITE = 0x57; // 'W'
+
+	// Reply of the server to a write frame (0x06 = ASCII ACK).
+	static constexpr uint8_t REPLY_ACK = 0x06;
 
 	explicit OverDriveDevice(const DeviceConfig& config);
 	~OverDriveDevice() override;
