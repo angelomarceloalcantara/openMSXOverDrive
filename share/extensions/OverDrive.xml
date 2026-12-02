@@ -6,7 +6,7 @@
     <manufacturer>OverDrive</manufacturer>
     <code/>
     <release_year/>
-    <description>OverDrive forwards every IN/OUT on its 4 I/O ports (device, subdevice, data, command) to an external virtual-device server over TCP or UDP. Wire format: [port]['R' or 'W'][byte].</description>
+    <description>OverDrive forwards every IN/OUT on its 4 I/O ports (device, subdevice, data, command) to an external virtual-device server over TCP or UDP. Wire format, 3 bytes: [port][operation: 0x52 read / 0x57 write][value]. Every frame is answered with 1 byte (read: the data, write: 0x06 ACK) before the next one is sent.</description>
     <type>pluggable</type>
   </info>
   <devices>
